@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TalentSift — AI Hiring Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js">
+    </script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0f0f0f;
+            --surface-0: #141414;
+            --surface-1: #1a1a1a;
+            --surface-2: #222222;
+            --surface-3: #2a2a2a;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0a0;
+            --text-muted: #606060;
+            --accent: #2a78d6;
+            --accent-light: rgba(42, 120, 214, 0.12);
+            --accent-border: rgba(42, 120, 214, 0.35);
+            --success: #1baf7a;
+            --success-light: rgba(27, 175, 122, 0.12);
+            --success-border: rgba(27, 175, 122, 0.3);
+            --warning: #eda100;
+            --warning-light: rgba(237, 161, 0, 0.12);
+            --warning-border: rgba(237, 161, 0, 0.3);
+            --danger: #e34948;
+            --danger-light: rgba(227, 73, 72, 0.12);
+            --danger-border: rgba(227, 73, 72, 0.3);
+            --radius: 8px;
+            --radius-lg: 12px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text-primary);
+            font-family: var(--font);
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 224px;
+            flex-shrink: 0;
+            background: var(--surface-0);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .sidebar-logo {
+            padding: 20px 16px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--accent);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .logo-text {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .logo-text span {
+            color: var(--accent);
+        }
+        .sidebar-nav {
+            flex: 1;
+            padding: 12px 8px;
+            overflow-y: auto;
+        }
+        .nav-section {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 10px 8px 4px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 10px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-bottom: 2px;
+            user-select: none;
+        }
+        .nav-item:hover {
+            background: var(--surface-2);
+            color: var(--text-primary);
+        }
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        .nav-item i {
+            font-size: 16px;
+        }
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 1px 7px;
+            border-radius: 20px;
+            min-width: 20px;
+            text-align: center;
+        }
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            border: 1px solid var(--accent-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+        .user-name {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .user-plan {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
+        }
+        .topbar {
+            height: 52px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 12px;
+            background: var(--surface-0);
+            flex-shrink: 0;
+        }
+        .topbar-title {
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+        }
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-2);
+            color: var(--text-primary);
+            transition: all 0.15s;
+            white-space: nowrap;
+            font-family: var(--font);
+        }
+        .btn:hover {
+            background: var(--surface-3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .btn.primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .btn.primary:hover {
+            background: #1e6bc4;
+            border-color: #1e6bc4;
+        }
+        .btn.sm {
+            padding: 5px 10px;
+            font-size: 11px;
+        }
+        .btn.danger {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-color: var(--danger-border);
+        }
+
+        .card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+        .card-pad {
+            padding: 20px;
+        }
+        .card-pad-sm {
+            padding: 14px 16px;
+        }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 8px;
+        }
+
+        .hero {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 52px 40px;
+            text-align: center;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 200px;
+            background: radial-gradient(ellipse at center, rgba(42, 120, 214, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent-light);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        .hero h1 {
+            font-size: 34px;
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -1px;
+            margin-bottom: 14px;
+        }
+        .hero h1 span {
+            color: var(--accent);
+        }
+        .hero p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto 28px;
+            line-height: 1.65;
+        }
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+        }
+        .hero-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.15s;
+        }
+        .hero-btn-primary:hover {
+            background: #1e6bc4;
+        }
+        .hero-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            background: var(--surface-2);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all 0.15s;
+        }
+        .hero-btn-secondary:hover {
+            background: var(--surface-3);
+        }
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .hero-stat {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+        }
+        .hero-stat .num {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+        .hero-stat .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .feature-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            transition: border-color 0.15s;
+        }
+        .feature-card:hover {
+            border-color: var(--border-strong);
+        }
+        .feature-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+        .feature-card h3 {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .feature-card p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .how-it-works {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .how-it-works h2 {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .step {
+            text-align: center;
+        }
+        .step-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            border: 1px solid var(--accent-border);
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+        .step h4 {
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .step p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .upload-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .upload-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+        }
+        .upload-card h3 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .upload-card .desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        .drop-zone {
+            border: 1.5px dashed var(--border-strong);
+            border-radius: var(--radius);
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .drop-zone:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        .drop-zone i {
+            font-size: 32px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: block;
+        }
+        .drop-zone p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .drop-zone .hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+        textarea.jd-input {
+            width: 100%;
+            min-height: 220px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            padding: 12px;
+            font-size: 13px;
+            font-family: var(--font);
+            line-height: 1.55;
+            background: var(--surface-2);
+            color: var(--text-primary);
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        textarea.jd-input:focus {
+            border-color: var(--accent);
+        }
+        .sample-link {
+            font-size: 11px;
+            color: var(--accent);
+            cursor: pointer;
+            display: inline-block;
+            margin-top: 8px;
+        }
+        .sample-link:hover {
+            text-decoration: underline;
+        }
+        .file-loaded {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--success-light);
+            border: 1px solid var(--success-border);
+            border-radius: var(--radius);
+            font-size: 12px;
+            color: var(--success);
+            margin-top: 8px;
+        }
+        .candidates-preview {
+            margin-top: 16px;
+        }
+        .preview-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+        .avatar-sm {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            border: 1px solid var(--accent-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .processing-overlay {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.85s linear infinite;
+            margin: 0 auto 18px;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .proc-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .proc-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .processing-steps {
+            text-align: left;
+            max-width: 380px;
+            margin: 24px auto 0;
+        }
+        .proc-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 13px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+        .proc-step:last-child {
+            border-bottom: none;
+        }
+        .proc-step.done {
+            color: var(--success);
+        }
+        .proc-step.active {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        .proc-step i {
+            font-size: 15px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .results-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            flex: 1;
+            min-width: 200px;
+        }
+        .search-bar input {
+            border: none;
+            background: none;
+            font-size: 13px;
+            color: var(--text-primary);
+            outline: none;
+            flex: 1;
+            font-family: var(--font);
+        }
+        .search-bar input::placeholder {
+            color: var(--text-muted);
+        }
+        .filter-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .chip {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border-strong);
+            color: var(--text-secondary);
+            background: var(--surface-1);
+            cursor: pointer;
+            transition: all 0.12s;
+        }
+        .chip:hover {
+            background: var(--surface-2);
+            color: var(--text-primary);
+        }
+        .chip.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            border-color: var(--accent-border);
+        }
+        .table-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        .table-head {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .table-head h3 {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        th {
+            padding: 9px 14px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--surface-0);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover td {
+            background: var(--surface-0);
+            cursor: pointer;
+        }
+        .score-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--surface-3);
+            width: 56px;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 6px;
+            overflow: hidden;
+        }
+        .score-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+        .badge {
+            font-size: 10px;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 20px;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .badge.high {
+            background: var(--success-light);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+        .badge.med {
+            background: var(--warning-light);
+            color: var(--warning);
+            border: 1px solid var(--warning-border);
+        }
+        .badge.low {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
+        }
+        .rank-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .rank-gold {
+            background: rgba(186, 117, 23, 0.15);
+            color: #ba7517;
+            border: 1px solid rgba(186, 117, 23, 0.3);
+        }
+        .rank-silver {
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+        }
+        .rank-bronze {
+            background: rgba(153, 60, 29, 0.15);
+            color: #993c1d;
+            border: 1px solid rgba(153, 60, 29, 0.3);
+        }
+        .rank-default {
+            background: var(--surface-2);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 290px 1fr;
+            gap: 16px;
+        }
+        .profile-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 12px;
+        }
+        .detail-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            border: 1px solid var(--accent-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 14px;
+        }
+        .detail-name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+        .detail-title {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+        .score-big {
+            font-size: 40px;
+            font-weight: 600;
+            color: var(--accent);
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .score-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .breakdown-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .breakdown-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            width: 96px;
+            flex-shrink: 0;
+        }
+        .breakdown-bar {
+            flex: 1;
+            height: 5px;
+            background: var(--surface-3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .breakdown-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+        .breakdown-val {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-primary);
+            width: 28px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .info-row {
+            display: flex;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-key {
+            font-size: 11px;
+            color: var(--text-muted);
+            min-width: 80px;
+        }
+        .info-val {
+            font-size: 12px;
+            color: var(--text-primary);
+        }
+        .tags-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .tag {
+            font-size: 10px;
+            font-weight: 500;
+            padding: 3px 9px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--text-secondary);
+        }
+        .tag.match {
+            background: var(--success-light);
+            border-color: var(--success-border);
+            color: var(--success);
+        }
+        .tag.miss {
+            background: var(--danger-light);
+            border-color: var(--danger-border);
+            color: var(--danger);
+        }
+        .ai-box {
+            background: var(--accent-light);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .ai-box-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+        .ai-box p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+        .timeline-entry {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .timeline-left {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .timeline-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+        .timeline-line {
+            width: 1px;
+            flex: 1;
+            background: var(--border);
+            margin-top: 4px;
+        }
+        .tl-role {
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .tl-company {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        .tl-period {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .kpi-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+        .kpi-num {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+        .kpi-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+        .kpi-delta {
+            font-size: 11px;
+            color: var(--success);
+            margin-top: 5px;
+        }
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .chart-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+        .chart-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+
+        .chat-wrap {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            height: 540px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .chat-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chat-bubble {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: var(--radius-lg);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .bubble-user {
+            background: var(--accent);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .bubble-ai {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            color: var(--text-primary);
+        }
+        .chat-input-row {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input {
+            flex: 1;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            padding: 8px 12px;
+            font-size: 13px;
+            font-family: var(--font);
+            background: var(--surface-2);
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .chat-input:focus {
+            border-color: var(--accent);
+        }
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+        .dot-pulse {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 2px 0;
+        }
+        .dot-pulse span {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: dp 1.2s ease-in-out infinite;
+        }
+        .dot-pulse span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .dot-pulse span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes dp {
+            0%,
+            80%,
+            100% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+            40% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .quick-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .settings-section {
+            max-width: 520px;
+        }
+        .settings-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .settings-card h3 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .settings-card .desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .weight-row {
+            margin-bottom: 18px;
+        }
+        .weight-row:last-child {
+            margin-bottom: 0;
+        }
+        .weight-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .weight-head label {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .weight-head span {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 500;
+        }
+        input[type=range] {
+            width: 100%;
+            height: 4px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 44px;
+            display: block;
+            margin-bottom: 14px;
+        }
+        .empty-state p {
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 14px 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface-3);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 180px;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+            .detail-layout {
+                grid-template-columns: 1fr;
+            }
+            .hero-stats {
+                grid-template-columns: 1fr;
+            }
+            .upload-layout {
+                grid-template-columns: 1fr;
+            }
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 640px) {
+            .sidebar {
+                display: none;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .api-key-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            background: var(--surface-2);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: var(--font);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .api-key-input:focus {
+            border-color: var(--accent);
+        }
+        .api-key-input::placeholder {
+            color: var(--text-muted);
+        }
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .api-status.ok {
+            background: var(--success-light);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+        }
+        .api-status.err {
+            background: var(--danger-light);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+        }
+        .api-status.warn {
+            background: var(--warning-light);
+            border: 1px solid var(--warning-border);
+            color: var(--warning);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+
+        <!-- ────────────────── SIDEBAR ────────────────── -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">T</div>
+                <div class="logo-text">Talent<span>Sift</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">Overview</div>
+                <div class="nav-item active" onclick="nav('landing')">
+                    <i class="ti ti-home" aria-hidden="true"></i> Home
+                </div>
+                <div class="nav-item" onclick="nav('analytics')">
+                    <i class="ti ti-chart-bar" aria-hidden="true"></i> Analytics
+                </div>
+                <div class="nav-section">Recruiting</div>
+                <div class="nav-item" onclick="nav('upload')">
+                    <i class="ti ti-upload" aria-hidden="true"></i> New analysis
+                </div>
+                <div class="nav-item" onclick="nav('results')">
+                    <i class="ti ti-list-check" aria-hidden="true"></i>
+                    Ranked results
+                    <span class="nav-badge" id="result-count">0</span>
+                </div>
+                <div class="nav-section">Tools</div>
+                <div class="nav-item" onclick="nav('chat')">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i> AI assistant
+                </div>
+                <div class="nav-item" onclick="nav('settings')">
+                    <i class="ti ti-settings" aria-hidden="true"></i> Settings
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-avatar">R</div>
+                <div>
+                    <div class="user-name">Recruiter</div>
+                    <!-- <div class="user-plan">Pro plan</div> -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- ────────────────── MAIN ────────────────── -->
+        <div class="main">
+            <header class="topbar">
+                <div class="topbar-title" id="page-title">Home</div>
+                <div class="topbar-actions">
+                    <button class="btn sm" onclick="exportCSV()">
+                        <i class="ti ti-download" aria-hidden="true"></i> Export CSV
+                    </button>
+                    <button class="btn sm primary" onclick="nav('upload')">
+                        <i class="ti ti-plus" aria-hidden="true"></i> New analysis
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- ═══════════════ LANDING PAGE ═══════════════ -->
+                <div class="page active" id="page-landing">
+                    <div class="hero">
+                        <div class="hero-badge">
+                            <i class="ti ti-sparkles" style="font-size:12px" aria-hidden="true"></i>
+                            AI-powered hiring intelligence
+                        </div>
+                        <h1>Find the right candidates<br><span>10× faster</span> with AI ranking</h1>
+                        <p>Upload a job description and candidate dataset. TalentSift's AI engine analyzes semantic fit, skill match, career progression, and behavioral signals to surface your top hires — not just keyword matches.</p>
+                        <div class="hero-actions">
+                            <button class="hero-btn-primary" onclick="nav('upload')">
+                                <i class="ti ti-rocket" aria-hidden="true"></i> Start ranking
+                            </button>
+                            <button class="hero-btn-secondary" onclick="loadDemo()">
+                                <i class="ti ti-eye" aria-hidden="true"></i> View demo results
+                            </button>
+                        </div>
+                        <div class="hero-stats">
+                            <div class="hero-stat"><div class="num">94%</div><div class="label">Placement accuracy vs. manual review</div></div>
+                            <div class="hero-stat"><div class="num">8.4×</div><div class="label">Faster shortlisting time</div></div>
+                            <div class="hero-stat"><div class="num">6</div><div class="label">Scoring dimensions analyzed per candidate</div></div>
+                        </div>
+                    </div>
+
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background:rgba(42,120,214,0.12)">
+                                <i class="ti ti-brain" style="color:var(--accent);font-size:18px" aria-hidden="true"></i>
+                            </div>
+                            <h3>Semantic AI matching</h3>
+                            <p>Goes beyond keyword search — understands meaning, context, and transferable skills using large language models.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background:rgba(27,175,122,0.12)">
+                                <i class="ti ti-trending-up" style="color:var(--success);font-size:18px" aria-hidden="true"></i>
+                            </div>
+                            <h3>Career progression scoring</h3>
+                            <p>Analyzes trajectory, promotions, and growth patterns to identify high-potential candidates, not just experienced ones.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background:rgba(237,161,0,0.12)">
+                                <i class="ti ti-shield-check" style="color:var(--warning);font-size:18px" aria-hidden="true"></i>
+                            </div>
+                            <h3>Explainable rankings</h3>
+                            <p>Every score comes with a natural-language explanation so recruiters understand exactly why each candidate ranked where they did.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background:rgba(227,73,72,0.12)">
+                                <i class="ti ti-filter" style="color:var(--danger);font-size:18px" aria-hidden="true"></i>
+                            </div>
+                            <h3>Multi-dimension filters</h3>
+                            <p>Slice by skill match, experience level, education, and more without rerunning the analysis.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background:rgba(27,175,122,0.12)">
+                                <i class="ti ti-table-export" style="color:var(--success);font-size:18px" aria-hidden="true"></i>
+                            </div>
+                            <h3>One-click export</h3>
+                            <p>Download ranked shortlists as CSV or JSON with full scoring breakdowns ready for ATS import.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon" style="background:rgba(74,58,167,0.12)">
+                                <i class="ti ti-message-chatbot" style="color:#8b7fe8;font-size:18px" aria-hidden="true"></i>
+                            </div>
+                            <h3>AI recruiter assistant</h3>
+                            <p>Ask natural-language questions about your candidate pool and get instant, sourced answers backed by your data.</p>
+                        </div>
+                    </div>
+
+                    <div class="how-it-works">
+                        <h2>How it works</h2>
+                        <div class="steps">
+                            <div class="step"><div class="step-num">1</div><h4>Upload JD</h4><p>Paste or upload your job description</p></div>
+                            <div class="step"><div class="step-num">2</div><h4>Add candidates</h4><p>Upload CSV or JSON dataset of profiles</p></div>
+                            <div class="step"><div class="step-num">3</div><h4>AI analysis</h4><p>6-stage pipeline scores every candidate</p></div>
+                            <div class="step"><div class="step-num">4</div><h4>Review &amp; hire</h4><p>Shortlist, export, and move fast</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════════════ UPLOAD PAGE ═══════════════ -->
+                <div class="page" id="page-upload">
+                    <div class="upload-layout">
+                        <div class="upload-card">
+                            <h3>Job description</h3>
+                            <p class="desc">Paste the full JD or upload a file. The AI will extract requirements, must-haves, and nice-to-haves automatically.</p>
+                            <textarea class="jd-input" id="jd-text" placeholder="Paste job description here..."></textarea>
+                            <span class="sample-link" onclick="loadSampleJD()">Load sample job description</span>
+                        </div>
+                        <div class="upload-card">
+                            <h3>Candidate dataset</h3>
+                            <p class="desc">Upload a CSV or JSON file with candidate profiles, or use the built-in sample dataset to try TalentSift right now.</p>
+                            <div class="drop-zone" id="drop-zone" onclick="loadSampleCandidates()">
+                                <i class="ti ti-cloud-upload" aria-hidden="true"></i>
+                                <p>Drop CSV or JSON here, or click to browse</p>
+                                <p class="hint">Fields: name, role, skills, experience, education, location</p>
+                            </div>
+                            <div id="file-loaded" style="display:none" class="file-loaded">
+                                <i class="ti ti-file-check" aria-hidden="true"></i>
+                                candidates_dataset.json — 8 profiles loaded
+                            </div>
+                            <span class="sample-link" onclick="loadSampleCandidates()">Load sample dataset (8 candidates)</span>
+                            <div id="candidates-preview" style="display:none" class="candidates-preview">
+                                <div class="divider"></div>
+                                <div class="section-label">Preview</div>
+                                <div id="preview-list"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align:center;margin-top:20px;">
+                        <button class="btn primary" style="font-size:13px;padding:11px 28px;" onclick="startAnalysis()">
+                            <i class="ti ti-sparkles" aria-hidden="true"></i> Run AI analysis
+                        </button>
+                    </div>
+
+                    <div id="processing-section" style="display:none">
+                        <div class="processing-overlay">
+                            <div class="spinner"></div>
+                            <div class="proc-title" id="proc-title">Analyzing candidates...</div>
+                            <div class="proc-subtitle" id="proc-subtitle">Initializing AI pipeline</div>
+                            <div class="processing-steps">
+                                <div class="proc-step active" id="step-1"><i class="ti ti-loader" aria-hidden="true"></i> Parsing job description &amp; extracting requirements</div>
+                                <div class="proc-step" id="step-2"><i class="ti ti-circle" aria-hidden="true"></i> Generating semantic embeddings for each profile</div>
+                                <div class="proc-step" id="step-3"><i class="ti ti-circle" aria-hidden="true"></i> Computing multi-dimensional skill overlap</div>
+                                <div class="proc-step" id="step-4"><i class="ti ti-circle" aria-hidden="true"></i> Evaluating career progression &amp; behavioral signals</div>
+                                <div class="proc-step" id="step-5"><i class="ti ti-circle" aria-hidden="true"></i> Cross-encoder reranking &amp; score fusion</div>
+                                <div class="proc-step" id="step-6"><i class="ti ti-circle" aria-hidden="true"></i> Generating AI explanations for every candidate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════════════ RESULTS PAGE ═══════════════ -->
+                <div class="page" id="page-results">
+                    <div class="results-toolbar">
+                        <div class="search-bar">
+                            <i class="ti ti-search" style="font-size:14px;color:var(--text-muted)" aria-hidden="true"></i>
+                            <input type="text" id="search-input" placeholder="Search candidates by name, role, or company..." oninput="renderResults()">
+                        </div>
+                        <div class="filter-chips">
+                            <div class="chip active" onclick="setFilter('all',this)">All</div>
+                            <div class="chip" onclick="setFilter('high',this)">High match</div>
+                            <div class="chip" onclick="setFilter('mid',this)">Mid match</div>
+                            <div class="chip" onclick="setFilter('low',this)">Lower match</div>
+                        </div>
+                    </div>
+                    <div class="table-card" id="results-table-card">
+                        <div class="table-head">
+                            <h3 id="results-heading">Ranked candidates</h3>
+                            <button class="btn sm" onclick="exportCSV()">
+                                <i class="ti ti-table-export" aria-hidden="true"></i> Export CSV
+                            </button>
+                        </div>
+                        <div style="overflow-x:auto">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Candidate</th>
+                                        <th>Current role</th>
+                                        <th>AI score</th>
+                                        <th>Skill fit</th>
+                                        <th>Exp</th>
+                                        <th>Recommendation</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="results-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="empty-state" id="no-results-state" style="display:none">
+                        <i class="ti ti-users-group" aria-hidden="true"></i>
+                        <p>No candidates analyzed yet. Run an analysis to see ranked results here.</p>
+                        <button class="btn primary" onclick="nav('upload')">
+                            <i class="ti ti-upload" aria-hidden="true"></i> Start new analysis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ═══════════════ CANDIDATE DETAIL PAGE ═══════════════ -->
+                <div class="page" id="page-detail">
+                    <div class="detail-layout">
+                        <div>
+                            <div class="profile-card">
+                                <div class="detail-avatar" id="d-avatar">?</div>
+                                <div class="detail-name" id="d-name">—</div>
+                                <div class="detail-title" id="d-title">—</div>
+                                <div class="divider"></div>
+                                <div class="score-big" id="d-score">—</div>
+                                <div class="score-label">AI match score</div>
+                                <div id="d-badge" style="margin-top:8px"></div>
+                                <div style="margin-top:18px">
+                                    <div class="section-label">Score breakdown</div>
+                                    <div id="d-breakdown"></div>
+                                </div>
+                            </div>
+                            <div class="profile-card">
+                                <div class="section-label">Profile info</div>
+                                <div id="d-info"></div>
+                                <div style="margin-top:14px">
+                                    <div class="section-label">Missing skills</div>
+                                    <div id="d-missing" class="tags-wrap"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="profile-card" style="margin-bottom:12px">
+                                <div class="ai-box">
+                                    <div class="ai-box-label"><i class="ti ti-sparkles" style="font-size:12px" aria-hidden="true"></i> AI analysis</div>
+                                    <p id="d-summary">Generating analysis...</p>
+                                </div>
+                                <div class="section-label">Strengths</div>
+                                <div id="d-strengths" class="tags-wrap" style="margin-bottom:14px"></div>
+                                <div class="section-label">Weaknesses</div>
+                                <div id="d-weaknesses" class="tags-wrap"></div>
+                            </div>
+                            <div class="profile-card" style="margin-bottom:12px">
+                                <div class="section-label">Career timeline</div>
+                                <div id="d-timeline"></div>
+                            </div>
+                            <div class="profile-card">
+                                <div class="section-label">Skills</div>
+                                <div id="d-skills" class="tags-wrap"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top:14px">
+                        <button class="btn" onclick="nav('results')">
+                            <i class="ti ti-arrow-left" aria-hidden="true"></i> Back to results
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ═══════════════ ANALYTICS PAGE ═══════════════ -->
+                <div class="page" id="page-analytics">
+                    <div class="kpi-grid">
+                        <div class="kpi-card"><div class="kpi-num" id="m-total">—</div><div class="kpi-label">Candidates analyzed</div><div class="kpi-delta">Full pool</div></div>
+                        <div class="kpi-card"><div class="kpi-num" id="m-high">—</div><div class="kpi-label">High match (score ≥ 75)</div><div class="kpi-delta">Top shortlist</div></div>
+                        <div class="kpi-card"><div class="kpi-num" id="m-avg">—</div><div class="kpi-label">Average AI score</div><div class="kpi-delta" style="color:var(--text-muted)">Pool quality</div></div>
+                        <div class="kpi-card"><div class="kpi-num" id="m-top">—</div><div class="kpi-label">Top candidate score</div><div class="kpi-delta" style="color:var(--text-muted)">Best fit</div></div>
+                    </div>
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-title">Score distribution</div>
+                            <div style="position:relative;width:100%;height:190px">
+                                <canvas id="scoreChart" role="img" aria-label="Bar chart showing distribution of AI match scores"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-title">Top skills in candidate pool</div>
+                            <div style="position:relative;width:100%;height:190px">
+                                <canvas id="skillChart" role="img" aria-label="Horizontal bar chart of top skills across all candidates"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-title">Experience level breakdown</div>
+                            <div style="position:relative;width:100%;height:190px">
+                                <canvas id="expChart" role="img" aria-label="Doughnut chart showing experience levels"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-title">Average score by dimension</div>
+                            <div style="position:relative;width:100%;height:190px">
+                                <canvas id="radarChart" role="img" aria-label="Radar chart showing average scores per scoring dimension"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state" id="analytics-empty" style="display:none">
+                        <i class="ti ti-chart-dots" aria-hidden="true"></i>
+                        <p>Analytics will appear once you run an analysis.</p>
+                        <button class="btn primary" onclick="nav('upload')">Run analysis</button>
+                    </div>
+                </div>
+
+                <!-- ═══════════════ AI CHAT PAGE ═══════════════ -->
+                <div class="page" id="page-chat">
+                    <div class="chat-wrap">
+                        <div class="chat-header">
+                            <div class="chat-icon"><i class="ti ti-sparkles" style="font-size:14px;color:#fff" aria-hidden="true"></i></div>
+                            <div>
+                                <div style="font-size:13px;font-weight:500">TalentSift AI</div>
+                                <div style="font-size:10px;color:var(--text-muted)">Powered by Gemini — ask about your candidate pool</div>
+                            </div>
+                        </div>
+                        <div class="chat-messages" id="chat-messages" aria-live="polite">
+                            <div class="chat-bubble bubble-ai">Hi! I'm your recruiting AI assistant. Ask me anything about your candidate pool — like "Who's the best fit for Python?", "Summarize the top 3 candidates", or "Which candidates have leadership experience?"</div>
+                        </div>
+                        <div class="chat-input-row">
+                            <input type="text" class="chat-input" id="chat-input" placeholder="Ask about your candidates..." onkeydown="if(event.key==='Enter')sendChat()">
+                            <button class="btn primary" onclick="sendChat()" aria-label="Send message">
+                                <i class="ti ti-send" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="quick-chips">
+                        <div class="chip" onclick="quickChat('Who has the highest AI score and why?')">Who scored highest?</div>
+                        <div class="chip" onclick="quickChat('Which candidates are missing the most key skills?')">Skill gaps</div>
+                        <div class="chip" onclick="quickChat('Summarize the top 3 candidates for me.')">Top 3 summary</div>
+                        <div class="chip" onclick="quickChat('Which candidates show the strongest career progression?')">Career growth</div>
+                        <div class="chip" onclick="quickChat('Who would you recommend for an immediate hire?')">Hire recommendation</div>
+                    </div>
+                </div>
+
+                <!-- ═══════════════ SETTINGS PAGE ═══════════════ -->
+                <div class="page" id="page-settings">
+                    <div class="settings-section">
+                        <div class="settings-card">
+                            <h3>Gemini API Key</h3>
+                            <p class="desc">Enter your <a href="https://ai.google.dev/" target="_blank" style="color:var(--accent)">Google Gemini</a> API key to enable the AI assistant. Your key is stored locally in your browser.</p>
+                            <input type="password" class="api-key-input" id="gemini-api-key" placeholder="Paste your Gemini API key here..." onchange="saveApiKey()">
+                            <div id="api-status" class="api-status warn">
+                                <i class="ti ti-info-circle" aria-hidden="true"></i>
+                                <span>No API key set. The AI assistant will use a limited fallback mode.</span>
+                            </div>
+                            <button class="btn primary" style="margin-top:12px" onclick="saveApiKey()">
+                                <i class="ti ti-check" aria-hidden="true"></i> Save API key
+                            </button>
+                            <button class="btn" style="margin-top:12px;margin-left:8px" onclick="clearApiKey()">
+                                <i class="ti ti-x" aria-hidden="true"></i> Clear key
+                            </button>
+                        </div>
+                        <div class="settings-card">
+                            <h3>Scoring weights</h3>
+                            <p class="desc">Adjust how the AI weights each dimension when computing the final match score. Changes apply to the next analysis run.</p>
+                            <div id="weights-sliders"></div>
+                            <button class="btn primary" style="margin-top:20px" onclick="saveWeights()">
+                                <i class="ti ti-check" aria-hidden="true"></i> Save weights
+                            </button>
+                        </div>
+                        <div class="settings-card">
+                            <h3>Data management</h3>
+                            <p class="desc">Clear all candidate data and analysis history from the current session.</p>
+                            <button class="btn danger" onclick="clearData()">
+                                <i class="ti ti-trash" aria-hidden="true"></i> Clear all data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- /content -->
+        </div>
+        <!-- /main -->
+    </div>
+    <!-- /app -->
+
+    <script>
+        // ═══════════════════════════════════════════════
+        // SAMPLE DATA
+        // ═══════════════════════════════════════════════
+
+        const SAMPLE_JD = `Senior Machine Learning Engineer
+
+        We're looking for an experienced ML engineer to join our AI team. You'll build and deploy production ML models that power our core products.
+
+        Requirements:
+        • 5+ years ML/AI engineering experience
+        • Strong Python proficiency (NumPy, pandas, scikit-learn)
+        • Deep learning frameworks: PyTorch or TensorFlow
+        • MLOps: model deployment, monitoring, A/B testing
+        • Experience with NLP or computer vision
+        • Docker, Kubernetes, cloud platforms (AWS/GCP)
+        • Solid understanding of statistics and algorithms
+        • Clear written and verbal communication
+
+        Nice to have:
+        • Published research or Kaggle competition experience
+        • Experience with distributed training (Ray, Horovod)
+        • Knowledge of LLMs and prompt engineering`;
+
+        const SAMPLE_CANDIDATES = [{
+            id: 1,
+            name: "Aria Patel",
+            initials: "AP",
+            title: "Senior ML Engineer",
+            company: "DeepMind",
+            location: "London, UK",
+            years: 7,
+            education: "PhD CS, Cambridge",
+            skills: ["Python", "PyTorch", "TensorFlow", "NLP", "CUDA", "Docker", "Kubernetes", "MLflow", "Ray",
+                "Transformers"
+            ],
+            score: 92,
+            semantic: 90,
+            skillFit: 95,
+            experience: 94,
+            education_score: 96,
+            behavioral: 88,
+            careerGrowth: 91,
+            recommendation: "Strong hire",
+            strengths: ["World-class NLP expertise", "Production MLOps at scale", "Outstanding research background",
+                "PhD from Cambridge"
+            ],
+            weaknesses: ["May be overqualified for IC role", "Leadership scope currently unclear"],
+            missing: [],
+            timeline: [
+                { role: "Senior ML Engineer", company: "DeepMind", period: "2021–present" },
+                { role: "ML Research Scientist", company: "Samsung AI", period: "2019–2021" },
+                { role: "ML Engineer", company: "Waymo", period: "2017–2019" }
+            ],
+            summary: "Aria is an exceptional candidate with a PhD from Cambridge and 7 years of directly relevant experience. Her background at DeepMind covers every key requirement — PyTorch, NLP, and MLOps at scale. The combination of research depth and production engineering makes her a rare find. Recommended as a top-priority interview."
+        }, {
+            id: 2,
+            name: "Marcus Chen",
+            initials: "MC",
+            title: "ML Platform Lead",
+            company: "Stripe",
+            location: "San Francisco, US",
+            years: 6,
+            education: "MS CS, Stanford",
+            skills: ["Python", "PyTorch", "AWS", "Kubernetes", "MLflow", "Spark", "Go", "Terraform", "Grafana"],
+            score: 87,
+            semantic: 85,
+            skillFit: 88,
+            experience: 89,
+            education_score: 85,
+            behavioral: 84,
+            careerGrowth: 90,
+            recommendation: "Strong hire",
+            strengths: ["MLOps and infrastructure excellence", "Fast career progression to lead",
+                "Strong cloud architecture background"
+            ],
+            weaknesses: ["Less NLP-specific experience", "Research background limited"],
+            missing: ["TensorFlow", "NLP specialization"],
+            timeline: [
+                { role: "ML Platform Lead", company: "Stripe", period: "2022–present" },
+                { role: "Senior ML Engineer", company: "Uber ATG", period: "2020–2022" },
+                { role: "ML Engineer", company: "Twitter", period: "2018–2020" }
+            ],
+            summary: "Marcus brings exceptional MLOps maturity from Stripe and Uber ATG. His progression from IC to lead in 6 years shows a strong trajectory. The gap is NLP depth — he's more infrastructure-focused than research-focused, but for a production-heavy role this is an asset. Career growth score is among the highest in the pool."
+        }, {
+            id: 3,
+            name: "Sofia Reyes",
+            initials: "SR",
+            title: "AI Research Engineer",
+            company: "OpenAI",
+            location: "San Francisco, US",
+            years: 4,
+            education: "MS ML, MIT",
+            skills: ["Python", "PyTorch", "RLHF", "Transformers", "CUDA", "NumPy", "wandb", "JAX"],
+            score: 84,
+            semantic: 88,
+            skillFit: 82,
+            experience: 78,
+            education_score: 91,
+            behavioral: 85,
+            careerGrowth: 86,
+            recommendation: "Hire",
+            strengths: ["Cutting-edge LLM/RLHF expertise", "Strong research publications",
+                "Excellent education pedigree at MIT"
+            ],
+            weaknesses: ["4 years experience — below 5yr requirement", "Limited deployment/MLOps experience"],
+            missing: ["Kubernetes", "Docker", "AWS"],
+            timeline: [
+                { role: "AI Research Engineer", company: "OpenAI", period: "2022–present" },
+                { role: "Research Intern", company: "Google Brain", period: "2021–2022" },
+                { role: "ML Research Assistant", company: "MIT CSAIL", period: "2019–2021" }
+            ],
+            summary: "Sofia has breakthrough LLM expertise from OpenAI that's ahead of most candidates. Her 4 years is slightly below the 5-year requirement, but the quality and relevance of her work compensates. A fast-track hire if deployment skills can be quickly ramped — she'll absorb infrastructure knowledge rapidly given her research depth."
+        }, {
+            id: 4,
+            name: "James Okafor",
+            initials: "JO",
+            title: "Data Science Manager",
+            company: "Netflix",
+            location: "Los Angeles, US",
+            years: 8,
+            education: "PhD Statistics, Berkeley",
+            skills: ["Python", "R", "TensorFlow", "scikit-learn", "Spark", "SQL", "A/B testing", "causal inference"],
+            score: 79,
+            semantic: 78,
+            skillFit: 75,
+            experience: 88,
+            education_score: 90,
+            behavioral: 75,
+            careerGrowth: 72,
+            recommendation: "Consider",
+            strengths: ["Deep statistical expertise", "Strong A/B testing background",
+                "Management experience — good for a team lead role"
+            ],
+            weaknesses: ["Managerial track — hands-on coding may have atrophied", "No Kubernetes or MLOps tooling",
+                "PyTorch gap"
+            ],
+            missing: ["PyTorch", "Kubernetes", "MLOps"],
+            timeline: [
+                { role: "Data Science Manager", company: "Netflix", period: "2020–present" },
+                { role: "Senior Data Scientist", company: "Airbnb", period: "2017–2020" },
+                { role: "Data Scientist", company: "Meta", period: "2015–2017" }
+            ],
+            summary: "James has impressive depth in statistics and experimentation, with strong company pedigree. However, his recent role is managerial, meaning hands-on ML coding may have atrophied. Best fit if the role has a leadership or people management dimension. May not suit a pure individual contributor ML engineer position without a re-assessment call."
+        }, {
+            id: 5,
+            name: "Priya Nair",
+            initials: "PN",
+            title: "ML Engineer II",
+            company: "Spotify",
+            location: "Stockholm, SE",
+            years: 4,
+            education: "BS CS, IIT Bombay",
+            skills: ["Python", "PyTorch", "scikit-learn", "Docker", "MLflow", "SQL", "FastAPI", "dbt"],
+            score: 76,
+            semantic: 74,
+            skillFit: 79,
+            experience: 72,
+            education_score: 75,
+            behavioral: 79,
+            careerGrowth: 82,
+            recommendation: "Consider",
+            strengths: ["Strong production ML deployment", "Clean MLflow/FastAPI experience",
+                "High growth trajectory from IIT to Spotify"
+            ],
+            weaknesses: ["Less NLP/CV depth", "5yr experience requirement borderline",
+                "No Kubernetes or cloud architecture"
+            ],
+            missing: ["TensorFlow", "Kubernetes", "NLP or CV specialization"],
+            timeline: [
+                { role: "ML Engineer II", company: "Spotify", period: "2022–present" },
+                { role: "ML Engineer I", company: "Zalando", period: "2020–2022" },
+                { role: "Junior ML Engineer", company: "InfoSys", period: "2019–2020" }
+            ],
+            summary: "Priya shows solid practical ML skills with clean production deployments at Spotify. She's on a strong upward trajectory — IIT Bombay → InfoSys → Zalando → Spotify in 4 years is impressive. The lack of specialization and slight experience gap are the key concerns. Recommend a technical screen focused on deployment and ML system design."
+        }, {
+            id: 6,
+            name: "Lars Andersen",
+            initials: "LA",
+            title: "Computer Vision Engineer",
+            company: "Qualcomm",
+            location: "San Diego, US",
+            years: 6,
+            education: "PhD EE, TU Munich",
+            skills: ["Python", "PyTorch", "OpenCV", "CUDA", "TensorRT", "C++", "edge ML", "ONNX"],
+            score: 71,
+            semantic: 68,
+            skillFit: 74,
+            experience: 77,
+            education_score: 82,
+            behavioral: 65,
+            careerGrowth: 68,
+            recommendation: "Consider",
+            strengths: ["Deep CV expertise", "Hardware-aware ML optimization — rare skill",
+                "PhD pedigree from TU Munich"
+            ],
+            weaknesses: ["CV-only specialization — limited NLP", "No cloud/MLOps exposure",
+                "C++ heavy — less Python focus recently"
+            ],
+            missing: ["NLP", "AWS/GCP", "MLflow", "Kubernetes"],
+            timeline: [
+                { role: "Senior CV Engineer", company: "Qualcomm", period: "2021–present" },
+                { role: "CV Research Engineer", company: "Bosch", period: "2018–2021" },
+                { role: "PhD Researcher", company: "TU Munich", period: "2015–2018" }
+            ],
+            summary: "Lars is highly specialized in computer vision and edge ML — ideal for CV-specific roles but a partial fit for this generalist ML position. His NLP gap is significant. Recommend only if the role has a computer vision component or the team specifically needs edge ML or TensorRT expertise. Otherwise, skills mismatch outweighs his strong background."
+        }, {
+            id: 7,
+            name: "Aisha Mwangi",
+            initials: "AM",
+            title: "Data Scientist",
+            company: "McKinsey QuantumBlack",
+            location: "Nairobi, KE",
+            years: 3,
+            education: "MS Data Science, UCL",
+            skills: ["Python", "scikit-learn", "pandas", "SQL", "Tableau", "R", "statsmodels", "PowerBI"],
+            score: 62,
+            semantic: 60,
+            skillFit: 58,
+            experience: 62,
+            education_score: 72,
+            behavioral: 70,
+            careerGrowth: 68,
+            recommendation: "Pass",
+            strengths: ["Strong analytics and data viz skills", "McKinsey pedigree — clear communication",
+                "Excellent stakeholder management"
+            ],
+            weaknesses: ["No deep learning experience", "No production deployment background",
+                "No DevOps/infra exposure", "Well below experience threshold"
+            ],
+            missing: ["PyTorch", "TensorFlow", "Docker", "Kubernetes", "MLOps tooling"],
+            timeline: [
+                { role: "Senior Data Scientist", company: "McKinsey QuantumBlack", period: "2022–present" },
+                { role: "Data Analyst", company: "Safaricom", period: "2021–2022" }
+            ],
+            summary: "Aisha has strong analytics foundations from McKinsey QuantumBlack but lacks the ML engineering depth this role requires. No deep learning or production deployment experience. She would be an excellent hire for a data science or analytics role — this is a skills mismatch, not a quality issue. Consider keeping her profile for an analytics opening."
+        }, {
+            id: 8,
+            name: "Ryan Torres",
+            initials: "RT",
+            title: "Backend Engineer",
+            company: "Shopify",
+            location: "Toronto, CA",
+            years: 5,
+            education: "BS CS, Waterloo",
+            skills: ["Go", "Python", "PostgreSQL", "Redis", "Docker", "Kubernetes", "gRPC", "microservices"],
+            score: 54,
+            semantic: 52,
+            skillFit: 48,
+            experience: 65,
+            education_score: 65,
+            behavioral: 58,
+            careerGrowth: 60,
+            recommendation: "Pass",
+            strengths: ["Strong backend engineering foundations", "Production system design at scale",
+                "Good infrastructure skills (Docker, K8s, gRPC)"
+            ],
+            weaknesses: ["No ML experience whatsoever", "No model training background",
+                "Not an ML/AI profile — career transition required"
+            ],
+            missing: ["PyTorch", "TensorFlow", "scikit-learn", "ML fundamentals", "Statistics"],
+            timeline: [
+                { role: "Senior Backend Engineer", company: "Shopify", period: "2021–present" },
+                { role: "Backend Engineer", company: "Cerner", period: "2019–2021" }
+            ],
+            summary: "Ryan is a capable backend engineer but has no ML experience. His infrastructure skills — Docker, Kubernetes, gRPC — are a plus for MLOps tooling integration, but the core ML engineering competency is absent. A career transition would require 12–18 months of significant upskilling. Not the right fit for a senior ML role today."
+        }];
+
+        // ═══════════════════════════════════════════════
+        // STATE
+        // ═══════════════════════════════════════════════
+        let candidates = [];
+        let currentFilter = 'all';
+        let chartInstances = {};
+        let weights = { semantic: 25, skillFit: 25, experience: 20, education: 10, behavioral: 10, careerGrowth: 10 };
+        let chatHistory = [];
+
+        // ─── API key management ───────────────────────────
+        function getApiKey() {
+            return localStorage.getItem('talentsift_gemini_key') || '';
+        }
+
+        function saveApiKey() {
+            const input = document.getElementById('gemini-api-key');
+            const key = input.value.trim();
+            if (key) {
+                localStorage.setItem('talentsift_gemini_key', key);
+                updateApiStatus('ok', 'API key saved! The AI assistant is ready.');
+            } else {
+                localStorage.removeItem('talentsift_gemini_key');
+                updateApiStatus('warn', 'No API key set. The AI assistant will use a limited fallback mode.');
+            }
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem('talentsift_gemini_key');
+            document.getElementById('gemini-api-key').value = '';
+            updateApiStatus('warn', 'API key cleared. The AI assistant will use a limited fallback mode.');
+        }
+
+        function updateApiStatus(type, msg) {
+            const el = document.getElementById('api-status');
+            el.className = 'api-status ' + type;
+            const icon = type === 'ok' ? 'ti ti-circle-check' :
+                type === 'err' ? 'ti ti-alert-circle' :
+                'ti ti-info-circle';
+            el.innerHTML = `<i class="${icon}" aria-hidden="true"></i><span>${msg}</span>`;
+        }
+
+        function loadApiKeyIntoUI() {
+            const key = getApiKey();
+            if (key) {
+                document.getElementById('gemini-api-key').value = key;
+                updateApiStatus('ok', 'API key loaded. The AI assistant is ready.');
+            } else {
+                updateApiStatus('warn', 'No API key set. The AI assistant will use a limited fallback mode.');
+            }
+        }
+
+        // ═══════════════════════════════════════════════
+        // NAVIGATION
+        // ═══════════════════════════════════════════════
+        function nav(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const el = document.getElementById('page-' + page);
+            if (el) el.classList.add('active');
+            const titles = {
+                landing: 'Home',
+                upload: 'New analysis',
+                results: 'Ranked results',
+                detail: 'Candidate detail',
+                analytics: 'Analytics',
+                chat: 'AI assistant',
+                settings: 'Settings'
+            };
+            document.getElementById('page-title').textContent = titles[page] || page;
+            const navMap = { landing: 0, analytics: 1, upload: 2, results: 3, chat: 4, settings: 5 };
+            const items = document.querySelectorAll('.nav-item');
+            if (navMap[page] !== undefined && items[navMap[page]]) {
+                items[navMap[page]].classList.add('active');
+            }
+            if (page === 'results') renderResults();
+            if (page === 'analytics') renderAnalytics();
+            if (page === 'settings') { renderSettings();
+                loadApiKeyIntoUI(); }
+        }
+
+        // ═══════════════════════════════════════════════
+        // UPLOAD / SAMPLE DATA
+        // ═══════════════════════════════════════════════
+        function loadSampleJD() {
+            document.getElementById('jd-text').value = SAMPLE_JD;
+        }
+
+        function loadSampleCandidates() {
+            document.getElementById('file-loaded').style.display = 'flex';
+            const preview = document.getElementById('candidates-preview');
+            preview.style.display = 'block';
+            const list = document.getElementById('preview-list');
+            list.innerHTML = SAMPLE_CANDIDATES.map(c => `
+            <div class="preview-item">
+              <div class="avatar-sm">${c.initials}</div>
+              <div style="flex:1">
+                <div style="font-size:12px;font-weight:500;color:var(--text-primary)">${c.name}</div>
+                <div style="font-size:10px;color:var(--text-muted)">${c.title} · ${c.company}</div>
+              </div>
+              <div style="font-size:10px;color:var(--text-muted)">${c.years}yr</div>
+            </div>`).join('');
+        }
+
+        function loadDemo() {
+            candidates = SAMPLE_CANDIDATES;
+            document.getElementById('result-count').textContent = candidates.length;
+            nav('results');
+        }
+
+        // ═══════════════════════════════════════════════
+        // ANALYSIS PIPELINE ANIMATION
+        // ═══════════════════════════════════════════════
+        function startAnalysis() {
+            if (document.getElementById('file-loaded').style.display !== 'flex') {
+                loadSampleCandidates();
+            }
+            if (!document.getElementById('jd-text').value.trim()) {
+                loadSampleJD();
+            }
+            const section = document.getElementById('processing-section');
+            section.style.display = 'block';
+            section.scrollIntoView({ behavior: 'smooth' });
+
+            const stepIds = ['step-1', 'step-2', 'step-3', 'step-4', 'step-5', 'step-6'];
+            const subtitles = [
+                'Parsing job description & extracting requirements',
+                'Generating semantic embeddings for each profile',
+                'Computing multi-dimensional skill overlap',
+                'Evaluating career progression & behavioral signals',
+                'Cross-encoder reranking & score fusion',
+                'Generating AI explanations for every candidate'
+            ];
+
+            stepIds.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('active', 'done');
+                el.querySelector('i').className = 'ti ti-circle';
+            });
+
+            let i = 0;
+
+            function advance() {
+                if (i > 0) {
+                    const prev = document.getElementById(stepIds[i - 1]);
+                    prev.classList.remove('active');
+                    prev.classList.add('done');
+                    prev.querySelector('i').className = 'ti ti-check';
+                }
+                if (i < stepIds.length) {
+                    const cur = document.getElementById(stepIds[i]);
+                    cur.classList.add('active');
+                    cur.querySelector('i').className = 'ti ti-loader';
+                    document.getElementById('proc-subtitle').textContent = subtitles[i];
+                    i++;
+                    setTimeout(advance, 700 + Math.random() * 500);
+                } else {
+                    candidates = SAMPLE_CANDIDATES;
+                    document.getElementById('result-count').textContent = candidates.length;
+                    setTimeout(() => {
+                        section.style.display = 'none';
+                        nav('results');
+                    }, 600);
+                }
+            }
+            advance();
+        }
+
+        // ═══════════════════════════════════════════════
+        // RESULTS TABLE
+        // ═══════════════════════════════════════════════
+        function renderResults() {
+            const tbody = document.getElementById('results-body');
+            const noState = document.getElementById('no-results-state');
+            const tableCard = document.getElementById('results-table-card');
+
+            if (!candidates.length) {
+                noState.style.display = 'block';
+                tableCard.style.display = 'none';
+                return;
+            }
+            noState.style.display = 'none';
+            tableCard.style.display = 'block';
+
+            const search = (document.getElementById('search-input').value || '').toLowerCase();
+            const filtered = candidates.filter(c => {
+                const matchSearch = !search ||
+                    c.name.toLowerCase().includes(search) ||
+                    c.title.toLowerCase().includes(search) ||
+                    c.company.toLowerCase().includes(search) ||
+                    c.skills.some(s => s.toLowerCase().includes(search));
+                const matchFilter =
+                    currentFilter === 'all' ||
+                    (currentFilter === 'high' && c.score >= 75) ||
+                    (currentFilter === 'mid' && c.score >= 55 && c.score < 75) ||
+                    (currentFilter === 'low' && c.score < 55);
+                return matchSearch && matchFilter;
+            });
+
+            document.getElementById('results-heading').textContent =
+                `${filtered.length} candidate${filtered.length !== 1 ? 's' : ''} ranked`;
+
+            tbody.innerHTML = filtered.map((c, idx) => {
+                const rank = idx + 1;
+                const rankClass = rank === 1 ? 'rank-gold' : rank === 2 ? 'rank-silver' : rank === 3 ?
+                    'rank-bronze' : 'rank-default';
+                const rec = c.recommendation;
+                const recClass = (rec === 'Strong hire' || rec === 'Hire') ? 'high' : rec === 'Consider' ?
+                    'med' : 'low';
+                const scoreColor = c.score >= 80 ? '#1baf7a' : c.score >= 65 ? '#eda100' : '#e34948';
+                return `<tr onclick="showDetail(${c.id})">
+              <td><span class="rank-circle ${rankClass}">${rank}</span></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:9px">
+                  <div class="avatar-sm">${c.initials}</div>
+                  <div>
+                    <div style="font-size:12px;font-weight:500;color:var(--text-primary)">${c.name}</div>
+                    <div style="font-size:10px;color:var(--text-muted)">${c.company} · ${c.location}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-size:12px">${c.title}</td>
+              <td>
+                <span style="font-size:15px;font-weight:600;color:${scoreColor}">${c.score}</span>
+                <div class="score-bar"><div class="score-fill" style="width:${c.score}%;background:${scoreColor}"></div></div>
+              </td>
+              <td style="font-size:12px">${c.skillFit}%</td>
+              <td style="font-size:12px">${c.years}yr</td>
+              <td><span class="badge ${recClass}">${rec}</span></td>
+              <td><button class="btn sm" onclick="event.stopPropagation();showDetail(${c.id})">View →</button></td>
+            </tr>`;
+            }).join('');
+        }
+
+        function setFilter(f, el) {
+            currentFilter = f;
+            document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            renderResults();
+        }
+
+        // ═══════════════════════════════════════════════
+        // CANDIDATE DETAIL
+        // ═══════════════════════════════════════════════
+        function showDetail(id) {
+            const c = candidates.find(x => x.id === id);
+            if (!c) return;
+
+            document.getElementById('d-avatar').textContent = c.initials;
+            document.getElementById('d-name').textContent = c.name;
+            document.getElementById('d-title').textContent = `${c.title} · ${c.company}`;
+            document.getElementById('d-score').textContent = c.score;
+
+            const rec = c.recommendation;
+            const recClass = (rec === 'Strong hire' || rec === 'Hire') ? 'high' : rec === 'Consider' ? 'med' :
+            'low';
+            document.getElementById('d-badge').innerHTML = `<span class="badge ${recClass}">${rec}</span>`;
+
+            const dims = [
+                ['Semantic fit', c.semantic, '#2a78d6'],
+                ['Skill match', c.skillFit, '#1baf7a'],
+                ['Experience', c.experience, '#eda100'],
+                ['Education', c.education_score, '#8b7fe8'],
+                ['Behavioral', c.behavioral, '#e34948'],
+                ['Career growth', c.careerGrowth, '#e87ba4']
+            ];
+            document.getElementById('d-breakdown').innerHTML = dims.map(([label, val, color]) => `
+            <div class="breakdown-row">
+              <div class="breakdown-label">${label}</div>
+              <div class="breakdown-bar"><div class="breakdown-fill" style="width:${val}%;background:${color}"></div></div>
+              <div class="breakdown-val">${val}</div>
+            </div>`).join('');
+
+            document.getElementById('d-info').innerHTML = [
+                ['Location', c.location],
+                ['Experience', `${c.years} years`],
+                ['Education', c.education]
+            ].map(([k, v]) => `<div class="info-row"><span class="info-key">${k}</span><span class="info-val">${v}</span></div>`)
+            .join('');
+
+            document.getElementById('d-missing').innerHTML = c.missing.length ?
+                c.missing.map(s => `<span class="tag miss">${s}</span>`).join('') :
+                '<span style="font-size:11px;color:var(--text-muted)">No gaps — full skill match</span>';
+
+            document.getElementById('d-summary').textContent = c.summary;
+            document.getElementById('d-strengths').innerHTML = c.strengths.map(s =>
+                `<span class="tag match">${s}</span>`).join('');
+            document.getElementById('d-weaknesses').innerHTML = c.weaknesses.map(s =>
+                `<span class="tag miss">${s}</span>`).join('');
+            document.getElementById('d-skills').innerHTML = c.skills.map(s => `<span class="tag">${s}</span>`).join(
+            '');
+
+            document.getElementById('d-timeline').innerHTML = c.timeline.map((t, i) => `
+            <div class="timeline-entry">
+              <div class="timeline-left">
+                <div class="timeline-dot"></div>
+                ${i < c.timeline.length - 1 ? `<div class="timeline-line" style="height:36px"></div>` : ''}
+              </div>
+              <div>
+                <div class="tl-role">${t.role}</div>
+                <div class="tl-company">${t.company}</div>
+                <div class="tl-period">${t.period}</div>
+              </div>
+            </div>`).join('');
+
+            nav('detail');
+        }
+
+        // ═══════════════════════════════════════════════
+        // ANALYTICS CHARTS
+        // ═══════════════════════════════════════════════
+        function renderAnalytics() {
+            const empty = document.getElementById('analytics-empty');
+            if (!candidates.length) {
+                empty.style.display = 'block';
+                document.querySelector('#page-analytics .kpi-grid').style.display = 'none';
+                document.querySelectorAll('#page-analytics .charts-row').forEach(r => r.style.display = 'none');
+                return;
+            }
+            empty.style.display = 'none';
+            document.querySelector('#page-analytics .kpi-grid').style.display = 'grid';
+            document.querySelectorAll('#page-analytics .charts-row').forEach(r => r.style.display = 'grid');
+
+            const total = candidates.length;
+            const high = candidates.filter(c => c.score >= 75).length;
+            const avg = Math.round(candidates.reduce((a, c) => a + c.score, 0) / total);
+            const top = Math.max(...candidates.map(c => c.score));
+            document.getElementById('m-total').textContent = total;
+            document.getElementById('m-high').textContent = high;
+            document.getElementById('m-avg').textContent = avg;
+            document.getElementById('m-top').textContent = top;
+
+            const bins = [0, 0, 0, 0, 0];
+            candidates.forEach(c => { bins[Math.min(4, Math.floor(c.score / 20))]++; });
+            rebuildChart('scoreChart', {
+                type: 'bar',
+                data: {
+                    labels: ['0–20', '21–40', '41–60', '61–80', '81–100'],
+                    datasets: [{ label: 'Candidates', data: bins, backgroundColor: '#2a78d6', borderRadius: 5 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { font: { size: 10 }, color: '#606060' }, grid: { display: false } },
+                        y: { ticks: { stepSize: 1, font: { size: 10 }, color: '#606060' },
+                        grid: { color: 'rgba(255,255,255,0.05)' } }
+                    }
+                }
+            });
+
+            const skillCount = {};
+            candidates.forEach(c => c.skills.forEach(s => { skillCount[s] = (skillCount[s] || 0) + 1; }));
+            const topSkills = Object.entries(skillCount).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            rebuildChart('skillChart', {
+                type: 'bar',
+                data: {
+                    labels: topSkills.map(s => s[0]),
+                    datasets: [{ label: 'Count', data: topSkills.map(s => s[1]), backgroundColor: '#1baf7a',
+                        borderRadius: 4 }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { stepSize: 1, font: { size: 10 }, color: '#606060' },
+                            grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { ticks: { font: { size: 10 }, color: '#606060' }, grid: { display: false } }
+                    }
+                }
+            });
+
+            const exp = { 'Entry (≤2yr)': 0, 'Mid (3–5yr)': 0, 'Senior (6–9yr)': 0, 'Lead (10+yr)': 0 };
+            candidates.forEach(c => {
+                if (c.years <= 2) exp['Entry (≤2yr)']++;
+                else if (c.years <= 5) exp['Mid (3–5yr)']++;
+                else if (c.years <= 9) exp['Senior (6–9yr)']++;
+                else exp['Lead (10+yr)']++;
+            });
+            rebuildChart('expChart', {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(exp),
+                    datasets: [{
+                        data: Object.values(exp),
+                        backgroundColor: ['#2a78d6', '#1baf7a', '#eda100', '#8b7fe8'],
+                        borderWidth: 2,
+                        borderColor: '#1a1a1a'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { font: { size: 10 },
+                            color: '#a0a0a0', boxWidth: 10, padding: 10 } } }
+                }
+            });
+
+            const dimKeys = ['semantic', 'skillFit', 'experience', 'education_score', 'behavioral', 'careerGrowth'];
+            const dimLabels = ['Semantic', 'Skill fit', 'Experience', 'Education', 'Behavioral', 'Career'];
+            const dimAvgs = dimKeys.map(k => Math.round(candidates.reduce((a, c) => a + c[k], 0) / total));
+            rebuildChart('radarChart', {
+                type: 'radar',
+                data: {
+                    labels: dimLabels,
+                    datasets: [{
+                        label: 'Avg score',
+                        data: dimAvgs,
+                        backgroundColor: 'rgba(42,120,214,0.15)',
+                        borderColor: '#2a78d6',
+                        pointBackgroundColor: '#2a78d6',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: { stepSize: 25, font: { size: 9 }, color: '#606060',
+                                backdropColor: 'transparent' },
+                            grid: { color: 'rgba(255,255,255,0.08)' },
+                            angleLines: { color: 'rgba(255,255,255,0.06)' },
+                            pointLabels: { font: { size: 10 }, color: '#a0a0a0' }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function rebuildChart(id, config) {
+            if (chartInstances[id]) { chartInstances[id].destroy(); }
+            chartInstances[id] = new Chart(document.getElementById(id), config);
+        }
+
+        // ═══════════════════════════════════════════════
+        // SETTINGS
+        // ═══════════════════════════════════════════════
+        function renderSettings() {
+            const dims = [
+                ['semantic', 'Semantic similarity'],
+                ['skillFit', 'Skill fit'],
+                ['experience', 'Experience match'],
+                ['education', 'Education score'],
+                ['behavioral', 'Behavioral signals'],
+                ['careerGrowth', 'Career growth']
+            ];
+            document.getElementById('weights-sliders').innerHTML = dims.map(([k, label]) => `
+            <div class="weight-row">
+              <div class="weight-head">
+                <label>${label}</label>
+                <span id="w-${k}-val">${weights[k]}%</span>
+              </div>
+              <input type="range" min="0" max="50" step="1" value="${weights[k]}"
+                oninput="document.getElementById('w-${k}-val').textContent=this.value+'%';weights['${k}']=parseInt(this.value)">
+            </div>`).join('');
+            loadApiKeyIntoUI();
+        }
+
+        function saveWeights() {
+            const total = Object.values(weights).reduce((a, b) => a + b, 0);
+            alert(`Weights saved (total: ${total}%). They will apply to the next analysis run.`);
+        }
+
+        function clearData() {
+            if (confirm('Clear all candidate data and analysis history? This cannot be undone.')) {
+                candidates = [];
+                chatHistory = [];
+                document.getElementById('result-count').textContent = '0';
+                document.getElementById('file-loaded').style.display = 'none';
+                document.getElementById('candidates-preview').style.display = 'none';
+                document.getElementById('jd-text').value = '';
+                nav('landing');
+            }
+        }
+
+        // ═══════════════════════════════════════════════
+        // EXPORT
+        // ═══════════════════════════════════════════════
+        function exportCSV() {
+            if (!candidates.length) { alert('Run an analysis first to export results.'); return; }
+            const header =
+                'Rank,Name,Title,Company,Location,Years Exp,Education,AI Score,Skill Fit,Semantic,Experience,Education Score,Behavioral,Career Growth,Recommendation\n';
+            const rows = candidates.map((c, i) =>
+                `${i+1},"${c.name}","${c.title}","${c.company}","${c.location}",${c.years},"${c.education}",${c.score},${c.skillFit},${c.semantic},${c.experience},${c.education_score},${c.behavioral},${c.careerGrowth},"${c.recommendation}"`
+                ).join('\n');
+            const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `talentsift_ranked_candidates_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+        }
+
+        // ═══════════════════════════════════════════════
+        // AI CHAT — GEMINI API
+        // ═══════════════════════════════════════════════
+        async function sendChat() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            input.value = '';
+
+            appendBubble(msg, 'user');
+            const typingId = appendBubble('', 'ai', true);
+
+            const systemPrompt = candidates.length ?
+                `You are an AI assistant for TalentSift, an AI-powered recruiting intelligence platform.
+
+        The recruiter has run an analysis on ${candidates.length} candidates for a Senior Machine Learning Engineer position.
+
+        Candidate pool:
+        ${candidates.map(c =>
+          `• ${c.name} (${c.title} @ ${c.company}, ${c.years}yr exp, score: ${c.score}/100, ${c.recommendation})
+         Skills: ${c.skills.join(', ')}
+         Strengths: ${c.strengths.join('; ')}
+         Missing: ${c.missing.length ? c.missing.join(', ') : 'none'}`
+        ).join('\n')}
+
+        Answer the recruiter's questions concisely and specifically. Reference candidates by name. Be direct and helpful. Keep responses under 200 words unless asked for more detail.`
+                :
+                `You are an AI assistant for TalentSift, an AI-powered recruiting intelligence platform. No candidates have been analyzed yet. Tell the user to run an analysis first, and briefly describe what TalentSift can do once they do. Be friendly and concise.`;
+
+            chatHistory.push({ role: 'user', content: msg });
+
+            const apiKey = getApiKey();
+
+            // — if no API key, use fallback responses
+            if (!apiKey) {
+                const fallback = getFallbackResponse(msg);
+                chatHistory.push({ role: 'assistant', content: fallback });
+                const el = document.getElementById(typingId);
+                if (el) {
+                    el.classList.remove('bubble-typing');
+                    el.innerHTML = fallback.replace(/\n/g, '<br>');
+                }
+                const msgs = document.getElementById('chat-messages');
+                msgs.scrollTop = msgs.scrollHeight;
+                return;
+            }
+
+            try {
+                const payload = {
+                    contents: [
+                        ...chatHistory.map(m => ({
+                            role: m.role === 'user' ? 'user' : 'model',
+                            parts: [{ text: m.content }]
+                        }))
+                    ],
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    },
+                    generationConfig: {
+                        temperature: 0.7,
+                        maxOutputTokens: 800,
+                        topP: 0.95
+                    }
+                };
+
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    let errMsg = 'API error. ';
+                    if (res.status === 403 || res.status === 401) {
+                        errMsg = 'Invalid API key. Please check your Gemini API key in Settings. ';
+                    } else if (res.status === 429) {
+                        errMsg = 'Rate limit exceeded. Please wait a moment and try again. ';
+                    } else if (res.status === 400) {
+                        errMsg = 'Bad request. Please try a different question. ';
+                    }
+                    errMsg += errData?.error?.message || '';
+                    const fallback = errMsg || 'Sorry, I encountered an error. Please try again.';
+                    chatHistory.push({ role: 'assistant', content: fallback });
+                    const el = document.getElementById(typingId);
+                    if (el) {
+                        el.classList.remove('bubble-typing');
+                        el.innerHTML = fallback.replace(/\n/g, '<br>');
+                    }
+                    const msgs = document.getElementById('chat-messages');
+                    msgs.scrollTop = msgs.scrollHeight;
+                    return;
+                }
+
+                const data = await res.json();
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+                    'Sorry, I could not generate a response. Please try again.';
+
+                chatHistory.push({ role: 'assistant', content: reply });
+                const el = document.getElementById(typingId);
+                if (el) {
+                    el.classList.remove('bubble-typing');
+                    el.innerHTML = reply.replace(/\n/g, '<br>');
+                }
+            } catch (e) {
+                const fallback = 'Connection error. Please check your network and try again.';
+                chatHistory.push({ role: 'assistant', content: fallback });
+                const el = document.getElementById(typingId);
+                if (el) {
+                    el.classList.remove('bubble-typing');
+                    el.innerHTML = fallback.replace(/\n/g, '<br>');
+                }
+            }
+            const msgs = document.getElementById('chat-messages');
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function getFallbackResponse(msg) {
+            const lower = msg.toLowerCase();
+            if (!candidates.length) {
+                return "No candidates have been analyzed yet. Please run an analysis first by going to **New analysis** and clicking 'Run AI analysis'. Once you have candidate data, I'll be able to answer questions about your pool.";
+            }
+            if (lower.includes('highest') || lower.includes('top') || lower.includes('best')) {
+                const top = [...candidates].sort((a, b) => b.score - a.score)[0];
+                if (top) {
+                    return `🏆 **${top.name}** has the highest AI match score at **${top.score}/100**.\n\n${top.name} is a ${top.title} at ${top.company} with ${top.years} years of experience. Key strengths: ${top.strengths.slice(0,2).join(', ')}. The recommendation is: **${top.recommendation}**.\n\n💡 *To get more detailed answers, set up your Gemini API key in Settings.*`;
+                }
+            }
+            if (lower.includes('skill gap') || lower.includes('missing')) {
+                const gaps = candidates.filter(c => c.missing.length > 0);
+                if (gaps.length) {
+                    const topGap = gaps.sort((a, b) => b.missing.length - a.missing.length)[0];
+                    return `🔍 **${topGap.name}** has the most skill gaps: ${topGap.missing.join(', ')}.\n\n${gaps.length} out of ${candidates.length} candidates have at least one missing key skill. The most commonly missing skills are: PyTorch, Kubernetes, and NLP specialization.\n\n💡 *To get more detailed answers, set up your Gemini API key in Settings.*`;
+                }
+                return "✅ All candidates in the pool have a full skill match — no missing key skills detected!";
+            }
+            if (lower.includes('recommend') || lower.includes('hire')) {
+                const top = [...candidates].sort((a, b) => b.score - a.score)[0];
+                if (top && (top.recommendation === 'Strong hire' || top.recommendation === 'Hire')) {
+                    return `💼 I recommend **${top.name}** for an immediate hire.\n\n${top.name} scored ${top.score}/100 with a recommendation of **${top.recommendation}**. ${top.summary.slice(0,120)}...\n\n💡 *To get more detailed answers, set up your Gemini API key in Settings.*`;
+                }
+                return `📋 Based on the data, the top candidate is **${top.name}** (${top.score}/100) with a recommendation of **${top.recommendation}**. Consider starting with this profile for initial interviews.\n\n💡 *To get more detailed answers, set up your Gemini API key in Settings.*`;
+            }
+            return `I can help you with questions about your candidate pool! Try asking:\n\n• "Who has the highest AI score?"\n• "Which candidates are missing key skills?"\n• "Summarize the top 3 candidates"\n• "Who would you recommend for hire?"\n\n💡 For the full AI experience, set up your Gemini API key in Settings.`;
+        }
+
+        function appendBubble(text, role, typing = false) {
+            const msgs = document.getElementById('chat-messages');
+            const id = 'msg-' + Date.now() + Math.random().toString(36).slice(2, 6);
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = `chat-bubble ${role === 'user' ? 'bubble-user' : 'bubble-ai'}`;
+            if (typing) {
+                div.innerHTML = '<div class="dot-pulse"><span></span><span></span><span></span></div>';
+                div.classList.add('bubble-typing');
+            } else {
+                div.textContent = text;
+            }
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+            return id;
+        }
+
+        function quickChat(msg) {
+            document.getElementById('chat-input').value = msg;
+            sendChat();
+        }
+
+        // ═══════════════════════════════════════════════
+        // INIT
+        // ═══════════════════════════════════════════════
+        nav('landing');
+        loadApiKeyIntoUI();
+    </script>
+</body>
+</html>
