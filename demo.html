@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Signal Stack — Candidate Ranking Console</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#11151c;
+    --panel:#181d27;
+    --panel-raised:#1d2330;
+    --border:#262d3a;
+    --text:#e8ecf1;
+    --muted:#7e8a9c;
+    --gold:#d9a44a;
+    --teal:#4fb3a9;
+    --violet:#9a8cf0;
+    --grey-signal:#5b6577;
+    --red:#e2596b;
+    --mono:'IBM Plex Mono', monospace;
+    --sans:'Inter', system-ui, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 28px 80px;}
+
+  .masthead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:1px solid var(--border);
+    padding-bottom:18px;
+    margin-bottom:28px;
+    gap:24px;
+  }
+  .masthead h1{
+    font-family:var(--mono);
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0 0 6px;
+  }
+  .masthead h1 span{color:var(--gold);}
+  .masthead p{margin:0;color:var(--muted);font-size:13px;max-width:520px;line-height:1.5;}
+  .formula{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--muted);
+    text-align:right;
+    line-height:1.7;
+    white-space:nowrap;
+  }
+  .formula b{color:var(--text);}
+  .formula .g{color:var(--gold);} .formula .t{color:var(--teal);}
+  .formula .v{color:var(--violet);} .formula .gr{color:var(--grey-signal);}
+  .formula .r{color:var(--red);}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:22px 24px;
+    margin-bottom:22px;
+  }
+
+  .upload-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .file-btn, .demo-btn, .run-btn, .csv-btn{
+    font-family:var(--mono);
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    border:1px solid var(--border);
+    background:var(--panel-raised);
+    color:var(--text);
+    padding:11px 16px;
+    border-radius:7px;
+    cursor:pointer;
+    transition:border-color .15s, color .15s;
+  }
+  .file-btn:hover, .demo-btn:hover{border-color:var(--teal);}
+  input[type=file]{display:none;}
+  .run-btn{background:var(--gold);color:#1a1308;border:1px solid var(--gold);}
+  .run-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .run-btn:not(:disabled):hover{filter:brightness(1.08);}
+  .csv-btn{background:var(--teal);color:#06201d;border:1px solid var(--teal);}
+  .csv-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+  .filename{font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .status{font-family:var(--mono);font-size:12px;color:var(--violet);margin-top:14px;min-height:16px;}
+
+  .stats-row{display:flex;gap:28px;margin-top:18px;flex-wrap:wrap;}
+  .stat{font-family:var(--mono);}
+  .stat .num{font-size:20px;font-weight:600;display:block;}
+  .stat .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;
+    font-family:var(--mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--muted);
+    border-bottom:1px solid var(--border);
+    padding:10px 10px;
+    position:sticky;top:0;background:var(--panel);
+  }
+  tbody td{
+    padding:10px 10px;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
+  }
+  tbody tr:hover{background:var(--panel-raised);}
+  .rank-cell{font-family:var(--mono);color:var(--muted);width:36px;}
+  .id-cell{font-family:var(--mono);font-size:12px;color:var(--text);}
+  .score-cell{font-family:var(--mono);font-weight:600;width:56px;}
+  .title-cell{max-width:170px;}
+  .title-cell .t1{font-weight:600;font-size:12.5px;}
+  .title-cell .t2{color:var(--muted);font-size:11.5px;}
+  .reason-cell{color:#c4cbd6;line-height:1.45;font-size:12.5px;}
+  .stack-cell{width:120px;}
+
+  .stackbar{
+    width:110px;height:10px;border-radius:3px;
+    display:flex;overflow:hidden;background:#0c0f15;border:1px solid var(--border);
+  }
+  .stackbar .seg{height:100%;}
+  .stack-legend{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:4px;}
+
+  .table-scroll{max-height:640px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;}
+  .table-scroll table{margin:0;}
+
+  .empty-state{
+    text-align:center;padding:50px 20px;color:var(--muted);
+    font-family:var(--mono);font-size:13px;
+  }
+
+  footer{margin-top:30px;color:var(--muted);font-size:11.5px;font-family:var(--mono);line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <h1><span>signal stack</span> — candidate ranking console</h1>
+      <p>Scores 100k+ candidate profiles against a job description using weighted production-relevance signals, then surfaces the top 100. Runs entirely in your browser — no upload, no API calls, no GPU.</p>
+    </div>
+    <div class="formula">
+      Final = <span class="g">0.45·JobMatch</span> + <span class="t">0.25·SystemDepth</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;+ <span class="v">0.20·Behavioral</span> + <span class="gr">0.10·Growth</span> − <span class="r">Penalty</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="upload-row">
+      <label class="file-btn" for="fileInput">Choose JSONL file</label>
+      <input id="fileInput" type="file" accept=".jsonl,.txt,.json">
+      <button class="demo-btn" id="demoBtn">Load synthetic demo set (1,500)</button>
+      <button class="run-btn" id="runBtn" disabled>Run ranking</button>
+      <button class="csv-btn" id="csvBtn" disabled>Download top-100 CSV</button>
+      <span class="filename" id="filename">No file loaded.</span>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="stats-row" id="statsRow" style="display:none;">
+      <div class="stat"><span class="num" id="statTotal">0</span><span class="lbl">candidates parsed</span></div>
+      <div class="stat"><span class="num" id="statTime">0ms</span><span class="lbl">scoring time</span></div>
+      <div class="stat"><span class="num" id="statPenalized">0</span><span class="lbl">honeypot/non-tech flagged</span></div>
+      <div class="stat"><span class="num" id="statMedian">0</span><span class="lbl">median final score</span></div>
+    </div>
+  </div>
+
+  <div class="panel" style="padding:0;">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Candidate ID</th><th>Role / Company</th><th>Score</th><th>Signal mix</th><th>Reasoning</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr><td colspan="6"><div class="empty-state">Load a JSONL file or the synthetic demo set, then run the ranking.</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    Job-Match (gold) weighted 0.45 · System-Depth (teal) weighted 0.25 · Behavioral (violet) weighted 0.20 · Growth (grey) weighted 0.10 · Penalty (red notch) subtracted.
+    Sort is by final score descending, tie-broken by candidate_id ascending for deterministic output. All reasoning text is generated only from fields/keywords actually matched in each profile.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+
+  // ---------- DOM ----------
+  const fileInput = document.getElementById('fileInput');
+  const demoBtn = document.getElementById('demoBtn');
+  const runBtn = document.getElementById('runBtn');
+  const csvBtn = document.getElementById('csvBtn');
+  const filenameEl = document.getElementById('filename');
+  const statusEl = document.getElementById('status');
+  const statsRow = document.getElementById('statsRow');
+  const statTotal = document.getElementById('statTotal');
+  const statTime = document.getElementById('statTime');
+  const statPenalized = document.getElementById('statPenalized');
+  const statMedian = document.getElementById('statMedian');
+  const resultsBody = document.getElementById('resultsBody');
+
+  let rawCandidates = [];
+  let lastTop100 = [];
+
+  // ---------- Field extraction helpers ----------
+  function pick(obj, keys, fallback){
+    for(const k of keys){
+      if(obj && obj[k] !== undefined && obj[k] !== null) return obj[k];
+    }
+    return fallback;
+  }
+
+  function nestedBehavioral(c){
+    return c.behavioral || c.behavioral_signals || c.signals || {};
+  }
+
+  function getCareerHistory(c){
+    const h = pick(c, ['career_history','work_history','experience','employment_history'], []);
+    return Array.isArray(h) ? h : [];
+  }
+
+  function getSkills(c){
+    const s = pick(c, ['skills','skill_list','tech_skills'], []);
+    return Array.isArray(s) ? s : [];
+  }
+
+  function textBlob(c, history, skills){
+    const title = pick(c, ['title','current_title','headline'], '');
+    const company = pick(c, ['current_company','company'], '');
+    const histText = history.map(h => [h.title, h.company, h.description, h.role, h.summary].filter(Boolean).join(' ')).join(' . ');
+    return [title, company, histText, skills.join(' ')].join(' . ');
+  }
+
+  // ---------- Keyword tables ----------
+  const STRONG_PATTERNS = [
+    [/ranking systems?/i, 5.0, 'ranking systems'],
+    [/recommend(er|ation) systems?/i, 5.0, 'recommendation systems'],
+    [/search (system|engine)s?/i, 4.5, 'search systems'],
+    [/retrieval systems?/i, 4.5, 'retrieval systems'],
+    [/ads? rankings?/i, 4.5, 'ads ranking'],
+    [/feed rankings?/i, 4.5, 'feed ranking'],
+    [/matching systems?/i, 4.0, 'matching systems'],
+    [/production[^.]{0,20}ml pipelines?|ml pipelines?[^.]{0,20}production/i, 3.0, 'production ML pipelines'],
+  ];
+  const WEAK_PATTERNS = [
+    [/\bllm\b/i, 0.3, 'LLM'],
+    [/\bnlp\b/i, 0.3, 'NLP'],
+    [/\brag\b/i, 0.3, 'RAG'],
+    [/langchain/i, 0.2, 'LangChain'],
+  ];
+  const VECTOR_DB_PATTERNS = [/faiss/i,/pinecone/i,/milvus/i,/weaviate/i,/\bhnsw\b/i,/elasticsearch/i,/vector database/i];
+  const DISTRIBUTED_PATTERNS = [/\bspark\b/i,/\bkafka\b/i,/\bairflow\b/i,/\bflink\b/i,/\bhadoop\b/i];
+  const DEPLOY_PATTERNS = [/kubernetes/i,/\bdocker\b/i,/mlflow/i,/model monitoring/i,/ci\/cd/i,/kubeflow/i,/sagemaker/i,/seldon/i];
+  const EMBEDDING_PATTERN = /embedding/i;
+
+  const NONTECH_TITLE = /\b(human resources|^hr$|hr manager|recruiter|talent acquisition|marketing (manager|specialist|lead)|content (writer|strategist|marketer)|sales (executive|manager)|business development|operations (manager|coordinator)|account manager)\b/i;
+  const CONSULTING_FIRMS = /\b(tcs|tata consultancy|wipro|infosys|accenture|cognizant|capgemini|hcl(tech)?)\b/i;
+
+  const SENIORITY_LEVELS = [
+    [/\bintern\b/i, 1], [/\bjunior\b/i, 2], [/\bassociate\b/i, 2],
+    [/\bengineer\b/i, 3], [/\bsenior\b/i, 4], [/\bstaff\b/i, 5],
+    [/\blead\b/i, 5], [/\bprincipal\b/i, 6], [/\bdirector\b/i, 6], [/\bhead of\b/i, 6],
+  ];
+
+  function levelOf(title){
+    if(!title) return 0;
+    let lvl = 0;
+    for(const [re, v] of SENIORITY_LEVELS) if(re.test(title)) lvl = Math.max(lvl, v);
+    return lvl;
+  }
+
+  // ---------- Scoring ----------
+  function scoreCandidate(c, today){
+    const history = getCareerHistory(c);
+    const skills = getSkills(c);
+    const blob = textBlob(c, history, skills);
+    const behav = nestedBehavioral(c);
+    const title = pick(c, ['title','current_title','headline'], '');
+    const company = pick(c, ['current_company','company'], '');
+
+    // --- JobMatch ---
+    let jobRaw = 0;
+    const strongHits = [];
+    for(const [re, w, label] of STRONG_PATTERNS){
+      if(re.test(blob)){ jobRaw += w; strongHits.push(label); }
+    }
+    const weakHits = [];
+    for(const [re, w, label] of WEAK_PATTERNS){
+      if(re.test(blob)){ jobRaw += w; weakHits.push(label); }
+    }
+    const jobMatchNorm = Math.min(10, jobRaw);
+
+    // --- SystemDepth ---
+    let depthRaw = 0;
+    const depthHits = [];
+    for(const re of VECTOR_DB_PATTERNS){ if(re.test(blob)){ depthRaw += 2.0; depthHits.push(re.source.replace(/\\b/g,'').replace(/\\\//g,'/')); } }
+    for(const re of DISTRIBUTED_PATTERNS){ if(re.test(blob)){ depthRaw += 1.5; depthHits.push(re.source.replace(/\\b/g,'')); } }
+    for(const re of DEPLOY_PATTERNS){ if(re.test(blob)){ depthRaw += 1.0; depthHits.push(re.source.replace(/\\b/g,'').replace(/\\\//g,'/')); } }
+    if(EMBEDDING_PATTERN.test(blob)){ depthRaw += 1.5; depthHits.push('embeddings'); }
+    const systemDepthNorm = Math.min(10, depthRaw);
+
+    // --- Behavioral ---
+    const lastActiveRaw = pick(c, ['last_active_date'], null) || pick(behav, ['last_active_date'], null);
+    let recencyScore = 0, daysSince = null;
+    if(lastActiveRaw){
+      const d = new Date(lastActiveRaw);
+      if(!isNaN(d)){
+        daysSince = Math.max(0, Math.round((today - d) / 86400000));
+        if(daysSince <= 7) recencyScore = 10;
+        else if(daysSince <= 30) recencyScore = 8;
+        else if(daysSince <= 90) recencyScore = 6;
+        else if(daysSince <= 180) recencyScore = 4;
+        else if(daysSince <= 365) recencyScore = 2;
+        else recencyScore = 0;
+      }
+    }
+    const responseRate = Number(pick(c, ['recruiter_response_rate'], pick(behav, ['recruiter_response_rate'], NaN)));
+    const responseScore = isNaN(responseRate) ? null : Math.min(10, Math.max(0, responseRate * 10));
+    const openFlag = pick(c, ['open_to_work_flag'], pick(behav, ['open_to_work_flag'], null));
+    const openScore = openFlag === null ? null : (openFlag ? 10 : 4);
+    const interviewRate = Number(pick(c, ['interview_completion_rate'], pick(behav, ['interview_completion_rate'], NaN)));
+    const interviewScore = isNaN(interviewRate) ? null : Math.min(10, Math.max(0, interviewRate * 10));
+    const views = Number(pick(c, ['recruiter_views'], pick(behav, ['recruiter_views'], 0))) || 0;
+    const saves = Number(pick(c, ['recruiter_saves'], pick(behav, ['recruiter_saves'], 0))) || 0;
+    const engagementScore = Math.min(10, views * 0.2 + saves * 0.5);
+
+    const behavComponents = [
+      [recencyScore, 0.30], [responseScore, 0.20], [openScore, 0.15],
+      [interviewScore, 0.20], [engagementScore, 0.15]
+    ].filter(([v]) => v !== null);
+    const behavWeightSum = behavComponents.reduce((s,[,w]) => s+w, 0) || 1;
+    const behavioralNorm = behavComponents.reduce((s,[v,w]) => s + v*w, 0) / behavWeightSum;
+
+    // --- Growth ---
+    const levels = history.map(h => levelOf(h.title || h.role || '')).filter(v => v > 0);
+    if(title) levels.push(levelOf(title));
+    let progressionScore = 0;
+    if(levels.length >= 2){
+      let increasing = true;
+      for(let i=1;i<levels.length;i++) if(levels[i] < levels[i-1]) increasing = false;
+      progressionScore = increasing ? Math.min(10, (levels[levels.length-1]-levels[0]+1)*2) : 3;
+    } else if(levels.length === 1){
+      progressionScore = levels[0] * 1.2;
+    }
+    const dates = history.map(h => [h.start_date, h.end_date]).filter(([s]) => s);
+    let yearsExp = 0, impossibleTimeline = false;
+    if(dates.length){
+      const starts = dates.map(([s]) => new Date(s)).filter(d => !isNaN(d));
+      const ends = dates.map(([,e]) => e ? new Date(e) : today).filter(d => !isNaN(d));
+      if(starts.length && ends.length){
+        const earliest = new Date(Math.min(...starts));
+        const latest = new Date(Math.max(...ends));
+        yearsExp = Math.max(0, (latest - earliest) / (365*86400000));
+        if(yearsExp > 45) impossibleTimeline = true;
+      }
+    }
+    const experienceScore = Math.min(10, yearsExp);
+    const education = pick(c, ['education'], []);
+    const eduText = Array.isArray(education) ? education.map(e => e.degree || e.level || '').join(' ') : String(education || '');
+    const eduBonus = /\b(phd|m\.?s\.?|master)\b/i.test(eduText) ? 1.5 : 0;
+    const growthNorm = Math.min(10, progressionScore*0.5 + experienceScore*0.4 + eduBonus);
+
+    // --- Penalties ---
+    let penalty = 0;
+    const penaltyReasons = [];
+    if(NONTECH_TITLE.test(title) && jobRaw < 2){
+      penalty += 8; penaltyReasons.push(`non-technical title "${title}" with no production ranking/search evidence`);
+    }
+    const companies = history.map(h => h.company).filter(Boolean);
+    const allConsulting = companies.length > 0 && companies.every(co => CONSULTING_FIRMS.test(co));
+    if(allConsulting && depthRaw < 2 && jobRaw < 2){
+      penalty += 5; penaltyReasons.push('consulting-only employment history with no production ML system depth');
+    }
+    if(skills.length > 15 && depthRaw < 2 && jobRaw < 3){
+      penalty += 4; penaltyReasons.push(`${skills.length} listed skills but minimal matching system depth (honeypot pattern)`);
+    }
+    if(impossibleTimeline){
+      penalty += 3; penaltyReasons.push(`implausible total career span (~${yearsExp.toFixed(0)} yrs)`);
+    }
+    if(daysSince !== null && daysSince > 365){
+      penalty += 2; penaltyReasons.push(`inactive for ${daysSince} days`);
+    }
+    penalty = Math.min(15, penalty);
+
+    const finalScoreRaw = 0.45*jobMatchNorm + 0.25*systemDepthNorm + 0.20*behavioralNorm + 0.10*growthNorm - penalty;
+    const finalScore = Math.max(0, finalScoreRaw);
+
+    return {
+      candidate_id: pick(c, ['candidate_id','id'], 'unknown'),
+      title, company,
+      jobMatchNorm, systemDepthNorm, behavioralNorm, growthNorm, penalty,
+      finalScore,
+      strongHits, weakHits, depthHits, penaltyReasons, daysSince, responseRate
+    };
+  }
+
+  function buildReasoning(s){
+    const parts = [];
+    const roleBit = s.title ? `As ${s.title}${s.company ? ' at ' + s.company : ''}` : 'This candidate';
+    if(s.strongHits.length){
+      parts.push(`${roleBit}, profile evidences ${s.strongHits.slice(0,2).join(' and ')}` + (s.depthHits.length ? `, backed by ${s.depthHits.slice(0,3).join(', ')}` : '') + '.');
+    } else if(s.depthHits.length){
+      parts.push(`${roleBit}, no direct ranking/search/recommendation system match, but system depth signals present: ${s.depthHits.slice(0,3).join(', ')}.`);
+    } else if(s.weakHits.length){
+      parts.push(`${roleBit}, only weak AI-buzzword signals found (${s.weakHits.join(', ')}) with no production ranking/search system evidence.`);
+    } else {
+      parts.push(`${roleBit}, no production ranking, search, or recommendation system evidence found in profile text.`);
+    }
+    if(s.penaltyReasons.length){
+      parts.push(`Penalized for ${s.penaltyReasons.join('; ')}.`);
+    } else if(s.daysSince !== null && s.daysSince <= 30){
+      parts.push(`Active within the last ${s.daysSince} days.`);
+    }
+    return parts.join(' ');
+  }
+
+  // ---------- Parsing ----------
+  function parseJSONL(text){
+    const lines = text.split('\n');
+    const out = [];
+    for(const line of lines){
+      const trimmed = line.trim();
+      if(!trimmed) continue;
+      try{ out.push(JSON.parse(trimmed)); } catch(e){ /* skip malformed line */ }
+    }
+    return out;
+  }
+
+  // ---------- Rendering ----------
+  function colorFor(key){
+    return {job:'var(--gold)', depth:'var(--teal)', behav:'var(--violet)', growth:'var(--grey-signal)', pen:'var(--red)'}[key];
+  }
+
+  function stackBarHTML(s){
+    const total = 0.45*s.jobMatchNorm + 0.25*s.systemDepthNorm + 0.20*s.behavioralNorm + 0.10*s.growthNorm + s.penalty || 1;
+    const seg = (val, color) => `<div class="seg" style="width:${Math.max(0,(val/total)*100)}%;background:${color};"></div>`;
+    return `<div class="stackbar">
+      ${seg(0.45*s.jobMatchNorm,'var(--gold)')}
+      ${seg(0.25*s.systemDepthNorm,'var(--teal)')}
+      ${seg(0.20*s.behavioralNorm,'var(--violet)')}
+      ${seg(0.10*s.growthNorm,'var(--grey-signal)')}
+      ${seg(s.penalty,'var(--red)')}
+    </div>`;
+  }
+
+  function renderResults(top100){
+    if(!top100.length){
+      resultsBody.innerHTML = `<tr><td colspan="6"><div class="empty-state">No candidates scored.</div></td></tr>`;
+      return;
+    }
+    resultsBody.innerHTML = top100.map((s, i) => `
+      <tr>
+        <td class="rank-cell">${i+1}</td>
+        <td class="id-cell">${escapeHTML(String(s.candidate_id))}</td>
+        <td class="title-cell"><div class="t1">${escapeHTML(s.title||'—')}</div><div class="t2">${escapeHTML(s.company||'')}</div></td>
+        <td class="score-cell">${s.finalScore.toFixed(2)}</td>
+        <td class="stack-cell">${stackBarHTML(s)}</td>
+        <td class="reason-cell">${escapeHTML(buildReasoning(s))}</td>
+      </tr>
+    `).join('');
+  }
+
+  function escapeHTML(str){
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // ---------- Run pipeline ----------
+  function runRanking(){
+    if(!rawCandidates.length) return;
+    statusEl.textContent = `Scoring ${rawCandidates.length.toLocaleString()} candidates…`;
+    runBtn.disabled = true;
+    csvBtn.disabled = true;
+    setTimeout(() => {
+      const today = new Date();
+      const t0 = performance.now();
+      const scored = rawCandidates.map(c => scoreCandidate(c, today));
+      scored.sort((a,b) => b.finalScore - a.finalScore || String(a.candidate_id).localeCompare(String(b.candidate_id)));
+      const t1 = performance.now();
+      lastTop100 = scored.slice(0, 100);
+
+      const penalizedCount = scored.filter(s => s.penalty > 0).length;
+      const sortedScores = scored.map(s => s.finalScore).sort((a,b)=>a-b);
+      const median = sortedScores.length ? sortedScores[Math.floor(sortedScores.length/2)] : 0;
+
+      statTotal.textContent = scored.length.toLocaleString();
+      statTime.textContent = `${Math.round(t1-t0)}ms`;
+      statPenalized.textContent = penalizedCount.toLocaleString();
+      statMedian.textContent = median.toFixed(2);
+      statsRow.style.display = 'flex';
+
+      renderResults(lastTop100);
+      statusEl.textContent = `Done. Ranked ${scored.length.toLocaleString()} candidates, surfaced top 100.`;
+      runBtn.disabled = false;
+      csvBtn.disabled = false;
+    }, 10);
+  }
+
+  function downloadCSV(){
+    if(!lastTop100.length) return;
+    const rows = [['candidate_id','rank','score','reasoning']];
+    lastTop100.forEach((s, i) => {
+      rows.push([s.candidate_id, i+1, s.finalScore.toFixed(4), buildReasoning(s)]);
+    });
+    const csv = rows.map(r => r.map(field => {
+      const str = String(field).replace(/"/g, '""');
+      return /[",\n]/.test(str) ? `"${str}"` : str;
+    }).join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'top_100_candidates.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- Synthetic demo data ----------
+  function genDemoData(n){
+    const titles = ['Senior AI Engineer','Search Ranking Engineer','HR Business Partner','Recommendation Systems Engineer',
+      'Marketing Content Specialist','Staff ML Engineer, Ads Ranking','Software Consultant','Principal Engineer, Search Infra',
+      'Junior Data Analyst','Lead Engineer, Feed Ranking'];
+    const companies = ['Meta','Google','TCS','Infosys','Spotify','Pinterest','Amazon','Wipro','LinkedIn','Stripe'];
+    const skillPool = ['Spark','Kafka','FAISS','Pinecone','Kubernetes','Docker','MLflow','Python','LLM','RAG','LangChain',
+      'Elasticsearch','Embeddings','Airflow','TensorFlow','PyTorch','SQL','A/B Testing','Recommendation Systems','Search Ranking'];
+    const out = [];
+    for(let i=0;i<n;i++){
+      const title = titles[i % titles.length];
+      const isHoneypot = i % 17 === 0;
+      const skills = [];
+      const skillCount = isHoneypot ? 18 : (2 + (i % 6));
+      for(let k=0;k<skillCount;k++) skills.push(skillPool[(i+k) % skillPool.length]);
+      const histLen = 1 + (i % 3);
+      const history = [];
+      for(let h=0;h<histLen;h++){
+        history.push({
+          title: h === histLen-1 ? title : titles[(i+h+1) % titles.length],
+          company: companies[(i+h) % companies.length],
+          description: isHoneypot ? 'AI engineer leveraging LLM and RAG for content generation.' :
+            (title.includes('Ranking') || title.includes('Recommendation') || title.includes('Search')) ?
+            `Built production ${title.toLowerCase()} using Spark and FAISS embeddings at scale.` :
+            'General software development tasks.',
+          start_date: `${2014+h}-01-01`,
+          end_date: h === histLen-1 ? null : `${2015+h}-01-01`
+        });
+      }
+      const daysAgo = i % 400;
+      const lastActive = new Date(Date.now() - daysAgo*86400000).toISOString().slice(0,10);
+      out.push({
+        candidate_id: `CAND-${10000+i}`,
+        title, current_company: companies[i % companies.length],
+        career_history: history, skills,
+        education: [{degree: i % 4 === 0 ? 'MS Computer Science' : 'BS Computer Science'}],
+        last_active_date: lastActive,
+        recruiter_response_rate: ((i*7) % 100)/100,
+        open_to_work_flag: i % 3 === 0,
+        interview_completion_rate: ((i*13) % 100)/100,
+        recruiter_views: i % 50,
+        recruiter_saves: i % 20
+      });
+    }
+    return out;
+  }
+
+  // ---------- Events ----------
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    filenameEl.textContent = `${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
+    statusEl.textContent = 'Reading file…';
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      rawCandidates = parseJSONL(ev.target.result);
+      statusEl.textContent = `Parsed ${rawCandidates.length.toLocaleString()} candidate records. Ready to run.`;
+      runBtn.disabled = rawCandidates.length === 0;
+    };
+    reader.onerror = () => { statusEl.textContent = 'Could not read file.'; };
+    reader.readAsText(file);
+  });
+
+  demoBtn.addEventListener('click', () => {
+    rawCandidates = genDemoData(1500);
+    filenameEl.textContent = 'synthetic_demo_set.jsonl (generated, not real candidates)';
+    statusEl.textContent = `Generated ${rawCandidates.length.toLocaleString()} synthetic demo records. Ready to run.`;
+    runBtn.disabled = false;
+  });
+
+  runBtn.addEventListener('click', runRanking);
+  csvBtn.addEventListener('click', downloadCSV);
+
+})();
+</script>
+</body>
+</html>
